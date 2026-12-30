@@ -47,5 +47,6 @@ Workshop
 AI Chatbot Form Workshop – 10000 Coders
 
 Author
-
 Chand Hafeez Nawaz
+
+Deployment retry
