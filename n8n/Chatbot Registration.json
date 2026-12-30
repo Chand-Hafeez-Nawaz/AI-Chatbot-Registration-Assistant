@@ -1,0 +1,244 @@
+{
+  "name": "Chatbot Registration",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a5e2c925-d150-4243-9799-ab95c02d032f",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5bbc6c83-d447-4742-ad65-be9233782d9f",
+      "name": "Webhook",
+      "webhookId": "a5e2c925-d150-4243-9799-ab95c02d032f"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# Get student data\nstudent = _items[0][\"json\"]\nstudent = student.get(\"body\", student)\n\n# Read fields\nname = str(student.get(\"name\", \"\")).strip()\nemail = str(student.get(\"email\", \"\")).strip()\nmobile = str(student.get(\"mobile\", \"\")).strip()\nqualification = str(student.get(\"qualification\", \"\")).strip()\ncourse = str(student.get(\"course\", \"\")).strip()\n\n# Validation\nerrors = []\n\nif not name:\n    errors.append(\"Name is required\")\n\nif \"@\" not in email or \".\" not in email:\n    errors.append(\"Invalid email address\")\n\nif len(mobile) != 10 or not mobile.isdigit():\n    errors.append(\"Mobile number must contain exactly 10 digits\")\n\nif not qualification:\n    errors.append(\"Qualification is required\")\n\nif not course:\n    errors.append(\"Course is required\")\n\n# Return result\nreturn [{\n    \"json\": {\n        \"name\": name,\n        \"email\": email,\n        \"mobile\": mobile,\n        \"qualification\": qualification,\n        \"course\": course,\n        \"isValid\": len(errors) == 0,\n        \"errors\": errors\n    }\n}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2b1550af-6de0-488c-9d14-f88ca8823f91",
+      "name": "Code in Python"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c587587f-f903-40be-8fe1-2997e6fd06f1",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e3c6e112-bb2b-4c4a-8a2e-e2ff3b591d61",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1l2OCkuuKjoD8wZsxGE1YgedznCNi6PBfYEOkUyDlGKU",
+          "mode": "list",
+          "cachedResultName": "Registration",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l2OCkuuKjoD8wZsxGE1YgedznCNi6PBfYEOkUyDlGKU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l2OCkuuKjoD8wZsxGE1YgedznCNi6PBfYEOkUyDlGKU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "mobile": "={{ $json.mobile }}",
+            "Qualification": "={{ $json.qualification }}",
+            "course": "={{ $json.course }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mobile",
+              "displayName": "mobile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualification",
+              "displayName": "Qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "course",
+              "displayName": "course",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "f664a966-accd-4557-8d10-32be3422413f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "t8NsPoGqjaAeAUxc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"success\": true,\n  \"message\": \"Student registration successful\",\n  \"data\": {\n    \"name\": $json.name,\n    \"email\": $json.email,\n    \"mobile\": $json.mobile,\n    \"qualification\": $json.qualification,\n    \"course\": $json.course\n  }\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "afe52aa9-5fde-4ad6-9146-db688640bd0b",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in Python",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in Python": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a75ffb4d-be59-45d9-89b9-c0d5b381c86c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7911ae4663c4d89d0f19fe1bae0dc799ddd532de82aaf2d468f2d99219204116"
+  },
+  "nodeGroups": [],
+  "id": "nGjpeLttkgXR89mm",
+  "tags": []
+}
